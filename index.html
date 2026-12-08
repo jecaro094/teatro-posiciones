@@ -50,47 +50,17 @@
     </div>
   </header>
 
+  <nav id="admin-tabs" aria-label="Secciones de administración" hidden>
+    <button type="button" data-tab="plan">Plano</button>
+    <button type="button" data-tab="cast">Elenco</button>
+    <button type="button" data-tab="play">Obra</button>
+  </nav>
+
   <main>
-    <p id="admin-help" hidden>Arrastra los círculos para moverlos. Edita número, nombre, personaje y tipo (Ancentros amarillo / Addams morado) en la lista; el botón «En escena/Fuera» la mete o saca de esta escena y ✕ la elimina del elenco.</p>
     <div id="plan-bar">
       <button id="me-btn" type="button" hidden aria-haspopup="dialog"></button>
       <button id="names-btn" type="button" aria-pressed="false">Nombres</button>
     </div>
-    <details id="scene-tools" hidden>
-      <summary>Esta posición</summary>
-      <div class="tools">
-        <label>Título <input id="scene-title" type="text" maxlength="80"></label>
-        <label>Notas <textarea id="scene-notes-edit" rows="3" maxlength="1000"></textarea></label>
-        <div class="row">
-          <button type="button" id="scene-pos">+ Posición</button>
-          <button type="button" id="scene-copy">Copiar posición</button>
-          <button type="button" id="scene-up" aria-label="Mover antes">↑</button>
-          <button type="button" id="scene-down" aria-label="Mover después">↓</button>
-          <button type="button" id="scene-del" class="danger">Borrar</button>
-        </div>
-      </div>
-    </details>
-    <details id="work-tools" hidden>
-      <summary>Obra: actos, escenas y copias</summary>
-      <div class="tools">
-        <div class="nums">
-          <label>Acto <input id="scene-act" type="number" min="1" inputmode="numeric"></label>
-          <label>Escena <input id="scene-num" type="number" min="1" inputmode="numeric"></label>
-        </div>
-        <div class="nums">
-          <label>Nombre del acto <input id="act-name" type="text" maxlength="60" placeholder="opcional"></label>
-          <label>Nombre de la escena <input id="scene-name" type="text" maxlength="60" placeholder="opcional"></label>
-        </div>
-        <div class="row">
-          <button type="button" id="scene-new">+ Escena</button>
-        </div>
-        <div class="row">
-          <button type="button" id="backup-save">Descargar copia</button>
-          <button type="button" id="backup-load">Restaurar copia</button>
-          <input type="file" id="backup-file" accept="application/json,.json" hidden>
-        </div>
-      </div>
-    </details>
     <div id="stage-wrap">
       <section id="stage" aria-label="Plano del escenario"></section>
       <div id="zoom-ctl" role="group" aria-label="Zoom del plano">
@@ -99,13 +69,24 @@
         <button id="zoom-fit" type="button" title="Encuadra los círculos de esta posición">Ajustar</button>
       </div>
     </div>
+    <section id="admin-plan" aria-label="Editar esta posición" hidden>
+      <div class="actions">
+        <button id="pos-dup" type="button">⧉ Duplicar</button>
+        <button id="pos-new" type="button">+ Vacía</button>
+        <button id="pos-edit" type="button">✎ Título y notas</button>
+      </div>
+      <div id="bench"></div>
+      <div id="sym-tools">
+        <button id="sym-apply" type="button">Simetrizar</button>
+        <button id="sym-undo" type="button" disabled>Deshacer</button>
+        <span id="sym-msg" role="status"></span>
+      </div>
+    </section>
     <section id="scene-notes" aria-label="Notas de la escena"></section>
-    <div id="sym-tools" hidden>
-      <button id="sym-apply" type="button">Simetrizar</button>
-      <button id="sym-undo" type="button" disabled>Deshacer</button>
-      <span id="sym-msg" role="status"></span>
-    </div>
     <section id="cast-list" aria-label="Elenco"></section>
+    <section id="admin-cast" aria-label="Elenco" hidden></section>
+    <section id="admin-play" aria-label="Obra" hidden></section>
+    <input type="file" id="backup-file" accept="application/json,.json" hidden>
   </main>
   <nav id="pos-nav" aria-label="Posiciones de la obra">
     <button id="pos-prev" class="arrow" type="button" aria-label="Posición anterior">‹</button>
@@ -119,6 +100,10 @@
   <dialog id="me-dialog" class="sheet" aria-labelledby="me-h">
     <header><h2 id="me-h">¿Quién eres?</h2><button type="button" class="sheet-x" aria-label="Cerrar">✕</button></header>
     <div class="body"><p class="hint">Tu círculo se resalta en todos los planos. Se recuerda en este dispositivo.</p><div id="me-list"></div></div>
+  </dialog>
+  <dialog id="edit-sheet" class="sheet" aria-labelledby="edit-h">
+    <header><h2 id="edit-h"></h2><button type="button" class="sheet-x" aria-label="Cerrar">✕</button></header>
+    <form id="edit-form" class="body"></form>
   </dialog>
   <div id="nav-toast" role="status" aria-live="polite"></div>
   <div id="print-area" aria-hidden="true"></div>

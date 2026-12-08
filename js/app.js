@@ -2,6 +2,8 @@
 import { loadData, saveData, resetData, getVersion, isRemote, AccessError } from './storage.js';
 import { renderStage, initZoom, setView, fitView, zoomAt, getView, isCrowded } from './stage.js';
 import { isAdmin, toggleAdmin, initAdmin, getToken, readToken, canToggle } from './admin.js';
+import { initEditor, renderEditor, renderBench, currentTab } from './editor.js';
+import * as model from './model.js';
 
 const $ = id => document.getElementById(id);
 let data;
@@ -9,45 +11,10 @@ let sceneId;
 
 function renderCast() {
   const scene = data.scenes.find(s => s.id === sceneId);
-  const onStage = new Set(scene.positions.map(p => p.number));
   const list = $('cast-list');
   list.innerHTML = '';
-  if (!isAdmin()) return renderCastView(list, onStage);
-  const ul = document.createElement('ul');
-  const mine = hasFilter() ? castOf(filter.p) : null;
-  const people = mine ? [mine, ...data.cast.filter(c => c !== mine)] : data.cast;
-  for (const c of people) {
-    const here = onStage.has(c.number);
-    const li = document.createElement('li');
-    li.className = here ? 'on' : 'off';
-    if (c === mine) li.classList.add('me');
-    if (isAdmin()) {
-      li.classList.add('editing');
-      li.innerHTML = `<input class="f-num" type="text" maxlength="3" aria-label="Código">
-        <span class="who"><input class="f-name" placeholder="Nombre" aria-label="Nombre"><input class="f-role" placeholder="Personaje" aria-label="Personaje"></span>
-        <select class="f-type" aria-label="Tipo"><option value="ancentros">Ancentros</option><option value="addams">Addams</option></select>
-        <button type="button" class="f-toggle"></button><button type="button" class="f-del" aria-label="Eliminar">✕</button>`;
-      li.querySelector('.f-num').value = c.number;
-      li.querySelector('.f-name').value = c.name;
-      li.querySelector('.f-role').value = c.role || '';
-      li.querySelector('.f-type').value = c.type === 'addams' ? 'addams' : 'ancentros';
-      li.querySelector('.f-type').addEventListener('change', e => { c.type = e.target.value; commit(); });
-      li.querySelector('.f-toggle').textContent = here ? 'En escena' : 'Fuera';
-      li.querySelector('.f-toggle').addEventListener('click', () => togglePresence(c.number));
-      li.querySelector('.f-name').addEventListener('change', e => { c.name = e.target.value.trim(); commit(); });
-      li.querySelector('.f-role').addEventListener('change', e => { c.role = e.target.value.trim(); commit(); });
-      li.querySelector('.f-num').addEventListener('change', e => renumber(c, e.target.value.trim()));
-      li.querySelector('.f-del').addEventListener('click', () => removePerson(c));
-    }
-    ul.appendChild(li);
-  }
-  list.appendChild(ul);
-  const add = document.createElement('button');
-  add.type = 'button';
-  add.id = 'add-person';
-  add.textContent = '+ Añadir persona';
-  add.addEventListener('click', addPerson);
-  list.appendChild(add);
+  if (isAdmin()) return renderBench(); // el admin usa el banquillo y la pestaña «Elenco»
+  renderCastView(list, new Set(scene.positions.map(p => p.number)));
 }
 
 // Elenco (solo lectura): quién está en esta posición, en dos columnas; los que no están, plegados.
@@ -98,7 +65,7 @@ function renderCastView(list, onStage) {
 }
 
 // Localiza en el plano el círculo de una persona: lo muestra con su nombre y lo hace latir.
-function locate(number) {
+function locate(number, scroll = true) {
   const stage = $('stage');
   const tok = stage.querySelector(`.token[data-n="${CSS.escape(String(number))}"]`);
   if (!tok) return;
@@ -106,7 +73,7 @@ function locate(number) {
   stage.querySelectorAll('.token.show').forEach(t => t.classList.remove('show'));
   tok.classList.add('show', 'pulse');
   setTimeout(() => tok.classList.remove('pulse'), 2000);
-  stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (scroll) stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 // ---- Guardado con estado visible (admin): guardando / guardado / error con reintento. Las escrituras no se solapan. ----
@@ -135,13 +102,11 @@ window.addEventListener('beforeunload', e => { if (saveState !== 'saved') { e.pr
 function withUndo(msg, mutate) {
   const snap = JSON.stringify(data), keep = sceneId;
   mutate();
-  fillScenes();
   persist();
   renderScene();
   toast(msg, { action: { label: 'Deshacer', run: () => {
     data = JSON.parse(snap);
     sceneId = data.scenes.some(s => s.id === keep) ? keep : data.scenes[0].id;
-    fillScenes();
     persist();
     renderScene();
   } } });
@@ -149,42 +114,10 @@ function withUndo(msg, mutate) {
 
 function commit() { persist(); renderScene(); }
 
-function addPerson() {
-  const number = Math.max(0, ...data.cast.map(c => c.number).filter(Number.isInteger)) + 1;
-  data.cast.push({ number, name: 'Nueva persona', role: '', type: 'ancentros' });
-  commit();
-}
-
-function renumber(person, n) {
-  if (/^\d+$/.test(n)) n = +n;
-  if (n === '' || n === 0) { notify('El código no puede estar vacío.'); return renderCast(); }
-  if (data.cast.some(c => c !== person && c.number === n)) { notify(`El código ${n} ya está asignado.`); return renderCast(); }
-  const old = person.number;
-  person.number = n;
-  for (const sc of data.scenes) for (const p of sc.positions) if (p.number === old) p.number = n;
-  commit();
-}
-
-function removePerson(person) {
-  withUndo(`${person.name || 'Persona'} (${person.number}) eliminada del elenco`, () => {
-    data.cast = data.cast.filter(c => c !== person);
-    for (const sc of data.scenes) sc.positions = sc.positions.filter(p => p.number !== person.number);
-  });
-}
-
-function togglePresence(number) {
-  const scene = data.scenes.find(s => s.id === sceneId);
-  const i = scene.positions.findIndex(p => p.number === number);
-  if (i >= 0) scene.positions.splice(i, 1);
-  else scene.positions.push({ number, x: 50, y: 50 });
-  persist();
-  renderScene();
-}
-
 let lastViewScene;
 function renderScene() {
   const scene = data.scenes.find(s => s.id === sceneId);
-  renderStage($('stage'), data, sceneId, isAdmin(), () => { persist(); renderCast(); });
+  renderStage($('stage'), data, sceneId, isAdmin(), () => { persist(); renderBench(); });
   if (sceneId !== lastViewScene) {
     lastViewScene = sceneId;
     const st = $('stage');
@@ -197,38 +130,20 @@ function renderScene() {
   $('admin-toggle').hidden = !canToggle();
   $('reset').hidden = !isAdmin() || isRemote;
   $('save-state').hidden = !isAdmin();
-  $('admin-help').hidden = !isAdmin();
   renderCast();
   renderPosNav();
   renderFilter();
-  $('sym-tools').hidden = !isAdmin();
   $('sym-undo').disabled = !symUndo.has(sceneId);
   if (!isAdmin()) $('sym-msg').textContent = '';
-  renderTools(scene);
   $('scene-notes').textContent = scene.notes || '';
-  fillScenes();
+  renderEditor();
   syncLocation();
 }
 
-// ---- Panel admin: escenas y copias ----
-function renderTools(scene) {
-  const tools = $('scene-tools');
-  tools.hidden = $('work-tools').hidden = !isAdmin();
-  if (!isAdmin()) return;
-  const i = data.scenes.indexOf(scene);
-  $('scene-act').value = scene.act;
-  $('scene-num').value = scene.scene;
-  $('scene-title').value = scene.title;
-  $('act-name').value = actName(scene.act);
-  $('scene-name').value = sceneName(scene.act, scene.scene);
-  $('scene-notes-edit').value = scene.notes || '';
-  $('scene-up').disabled = i <= 0;
-  $('scene-down').disabled = i >= data.scenes.length - 1;
-  $('scene-del').disabled = data.scenes.length <= 1;
-}
-
 // Todas las posiciones de la obra en orden (acto, escena y orden dentro de la escena).
-const ordered = () => [...data.scenes].sort((a, b) => a.act - b.act || a.scene - b.scene);
+const ordered = () => model.ordered(data);
+const actLabel = a => model.actLabel(data, a);
+const sceneLabel = (a, n) => model.sceneLabel(data, a, n);
 
 // ---- «Mi personaje» (no se ofrece al admin): resalta mi círculo y atenúa el resto ----
 const FKEY = 'teatro:filter', ASKED = 'teatro:asked', NAMES = 'teatro:names';
@@ -332,7 +247,7 @@ function stepPosition(delta) {
   renderScene();
   // Texto: «Posición n/m» y, si el título es personalizado, «: título» (como en el desplegable); si cambia de escena o acto, delante va «Acto · Escena».
   const pos = posText(next);
-  const place = `${label(`Acto ${next.act}`, actName(next.act))} · ${label(`Escena ${next.scene}`, sceneName(next.act, next.scene))}`;
+  const place = `${actLabel(next.act)} · ${sceneLabel(next.act, next.scene)}`;
   const where = next.act !== cur.act || next.scene !== cur.scene ? `${place} · ${pos}` : pos;
   toast(where);
 }
@@ -368,8 +283,8 @@ function renderPosNav() {
   const cur = currentScene();
   const all = navList();
   const g = all.indexOf(cur);
-  $('pos-nav').hidden = ordered().length < 2;
-  $('goto-place').textContent = `${label(`Acto ${cur.act}`, actName(cur.act))} · ${label(`Escena ${cur.scene}`, sceneName(cur.act, cur.scene))}`;
+  $('pos-nav').hidden = ordered().length < 2 || (isAdmin() && currentTab() !== 'plan');
+  $('goto-place').textContent = `${actLabel(cur.act)} · ${sceneLabel(cur.act, cur.scene)}`;
   $('goto-pos').textContent = posText(cur);
   $('pos-prev').disabled = g <= 0;
   $('pos-next').disabled = g >= all.length - 1;
@@ -380,24 +295,20 @@ function openGoto() {
   const list = $('goto-list');
   list.replaceChildren();
   let act, scn, grid;
-  const posIdx = new Map();
   for (const s of ordered()) {
     if (s.act !== act) {
       act = s.act; scn = undefined;
-      const h = document.createElement('h3'); h.textContent = label(`Acto ${act}`, actName(act)); list.append(h);
+      const h = document.createElement('h3'); h.textContent = actLabel(act); list.append(h);
     }
     if (s.scene !== scn) {
       scn = s.scene;
-      const h = document.createElement('h4'); h.textContent = label(`Escena ${scn}`, sceneName(act, scn));
+      const h = document.createElement('h4'); h.textContent = sceneLabel(act, scn);
       grid = document.createElement('div'); grid.className = 'pos-grid';
       list.append(h, grid);
     }
-    const key = `${s.act}.${s.scene}`;
-    const i = (posIdx.get(key) || 0) + 1;
-    posIdx.set(key, i);
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = /^posici[oó]n\b/i.test(s.title) ? s.title : `Posición ${i}: ${s.title}`;
+    b.textContent = model.posLabel(data, s);
     if (s.id === sceneId) { b.classList.add('cur'); b.setAttribute('aria-current', 'true'); }
     if (hasFilter() && !hasMe(s, filter.p)) b.classList.add('skip');
     b.addEventListener('click', () => { sceneId = s.id; closeSheet($('goto-sheet')); renderScene(); });
@@ -426,7 +337,7 @@ function syncLocation() {
 
 // ---- Exportar a PDF: se monta una hoja por posición (A4 apaisado) y se abre el diálogo de imprimir → «Guardar como PDF» ----
 function printPlay(all) {
-  const list = all ? [...data.scenes].sort((a, b) => a.act - b.act || a.scene - b.scene) : [currentScene()];
+  const list = all ? ordered() : [currentScene()];
   const area = $('print-area');
   area.replaceChildren(...list.map(s => {
     const page = document.createElement('section');
@@ -434,7 +345,7 @@ function printPlay(all) {
     const head = document.createElement('header');
     const h = document.createElement('h2'); h.textContent = data.play;
     const sub = document.createElement('p');
-    sub.textContent = `${label(`Acto ${s.act}`, actName(s.act))} · ${label(`Escena ${s.scene}`, sceneName(s.act, s.scene))} · ${s.title}`;
+    sub.textContent = `${actLabel(s.act)} · ${sceneLabel(s.act, s.scene)} · ${s.title}`;
     head.append(h, sub);
     const body = document.createElement('div'); body.className = 'pbody';
     const stage = document.createElement('div'); stage.className = 'pstage';
@@ -532,49 +443,6 @@ function undoSymmetry() {
 
 function currentScene() { return data.scenes.find(s => s.id === sceneId); }
 
-function newSceneId() {
-  let id;
-  do { id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
-  while (data.scenes.some(s => s.id === id));
-  return id;
-}
-
-// Nueva escena (siguiente número del acto actual) o nueva posición dentro de la escena actual.
-// Con copy, la nueva posición duplica los círculos y las notas de la actual y se coloca justo detrás.
-function addScene(samePlace = false, copy = false) {
-  const cur = currentScene();
-  const inAct = data.scenes.filter(s => s.act === cur.act);
-  const scene = { id: newSceneId(), act: cur.act, notes: copy ? cur.notes || '' : '',
-    positions: copy ? structuredClone(cur.positions) : [],
-    scene: samePlace || copy ? cur.scene : Math.max(...inAct.map(s => s.scene)) + 1 };
-  scene.title = `Posición ${data.scenes.filter(s => s.act === scene.act && s.scene === scene.scene).length + 1}`;
-  if (copy) data.scenes.splice(data.scenes.indexOf(cur) + 1, 0, scene);
-  else data.scenes.push(scene);
-  sceneId = scene.id;
-  fillScenes();
-  persist();
-  renderScene();
-  $('scene-title').focus();
-  $('scene-title').select();
-}
-
-function moveScene(delta) {
-  const i = data.scenes.findIndex(s => s.id === sceneId);
-  const j = i + delta;
-  if (j < 0 || j >= data.scenes.length) return;
-  withUndo('Posición movida', () => { [data.scenes[i], data.scenes[j]] = [data.scenes[j], data.scenes[i]]; });
-}
-
-function deleteScene() {
-  const scene = currentScene();
-  if (data.scenes.length <= 1) return;
-  withUndo(`Posición «${scene.title}» borrada`, () => {
-    const i = data.scenes.indexOf(scene);
-    data.scenes.splice(i, 1);
-    sceneId = data.scenes[Math.min(i, data.scenes.length - 1)].id;
-  });
-}
-
 function downloadBackup() {
   const slug = (data.play || 'teatro').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -607,7 +475,6 @@ async function restoreBackup(file) {
   data = normalize(parsed);
   sceneId = data.scenes[0].id;
   $('play-title').textContent = data.play || '';
-  fillScenes();
   persist();
   renderScene();
 }
@@ -616,13 +483,6 @@ async function restoreBackup(file) {
 // El admin no se actualiza solo (no se le pisa lo que edita).
 const POLL_MS = 20000;
 let version;
-// Nombres opcionales: se guardan en cada entrada (actName / sceneName) y valen para todas las del mismo acto / acto+escena.
-const actName = a => (data.scenes.find(s => s.act === a && s.actName) || {}).actName || '';
-const sceneName = (a, n) => (data.scenes.find(s => s.act === a && s.scene === n && s.sceneName) || {}).sceneName || '';
-const label = (base, name) => name ? `${base} · ${name}` : base;
-// La barra inferior y la hoja «Ir a…» se construyen a partir de los datos; aquí solo se refresca la barra.
-function fillScenes() { renderPosNav(); }
-
 // Los datos antiguos solo tienen título («Acto 1 · …»): saca acto y escena de ahí y numera las escenas dentro de cada acto.
 function normalize(d) {
   let lastAct = 1;
@@ -645,7 +505,6 @@ async function checkUpdates() {
     if (version !== undefined && v !== version) {
       data = normalize(await loadData(readToken()));
       if (!data.scenes.some(s => s.id === sceneId)) sceneId = data.scenes[0].id;
-      fillScenes();
       renderScene();
       toast('Plano actualizado');
     }
@@ -693,36 +552,19 @@ async function start() {
     const id = idFromHash();
     if (id && id !== sceneId && data.scenes.some(s => s.id === id)) { sceneId = id; renderScene(); }
   });
-  fillScenes();
-  for (const [id, key] of [['scene-act', 'act'], ['scene-num', 'scene']]) {
-    $(id).addEventListener('change', e => {
-      const n = parseInt(e.target.value, 10);
-      if (!Number.isInteger(n) || n < 1) { notify('Debe ser un entero positivo.'); return renderScene(); }
-      currentScene()[key] = n;
-      persist(); renderScene();
-    });
-  }
-  $('scene-title').addEventListener('change', e => {
-    currentScene().title = e.target.value.trim() || 'Sin título';
-    fillScenes(); persist(); renderScene();
+  initEditor({
+    data: () => data,
+    scene: currentScene,
+    select: id => { sceneId = id; },
+    isAdmin,
+    render: renderScene,
+    commit,
+    withUndo,
+    toast,
+    highlight: n => locate(n, false),
+    forgetSymmetry: () => symUndo.clear(),
+    downloadBackup,
   });
-  $('act-name').addEventListener('change', e => {
-    const a = currentScene().act, v = e.target.value.trim();
-    for (const s of data.scenes) if (s.act === a) s.actName = v;
-    persist(); renderScene();
-  });
-  $('scene-name').addEventListener('change', e => {
-    const { act, scene } = currentScene(), v = e.target.value.trim();
-    for (const s of data.scenes) if (s.act === act && s.scene === scene) s.sceneName = v;
-    persist(); renderScene();
-  });
-  $('scene-notes-edit').addEventListener('change', e => { currentScene().notes = e.target.value.trim(); persist(); renderScene(); });
-  $('scene-new').addEventListener('click', () => addScene(false));
-  $('scene-pos').addEventListener('click', () => addScene(true));
-  $('scene-copy').addEventListener('click', () => addScene(true, true));
-  $('scene-up').addEventListener('click', () => moveScene(-1));
-  $('scene-down').addEventListener('click', () => moveScene(1));
-  $('scene-del').addEventListener('click', deleteScene);
   $('pos-prev').addEventListener('click', () => stepPosition(-1));
   $('pos-next').addEventListener('click', () => stepPosition(1));
   $('goto-btn').addEventListener('click', openGoto);
@@ -758,8 +600,6 @@ async function start() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pdfList.hidden) { setPdfMenu(false); pdfBtn.focus(); } });
   $('pdf-current').addEventListener('click', () => { setPdfMenu(false); printPlay(false); });
   $('pdf-all').addEventListener('click', () => { setPdfMenu(false); printPlay(true); });
-  $('backup-save').addEventListener('click', downloadBackup);
-  $('backup-load').addEventListener('click', () => $('backup-file').click());
   $('backup-file').addEventListener('change', e => {
     const f = e.target.files[0];
     e.target.value = '';

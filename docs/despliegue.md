@@ -33,9 +33,9 @@ Abre el enlace de admin y edita lo que quieras: el primer guardado crea la fila 
 (hasta entonces se muestra `data/sample.json`, con nombres ficticios).
 
 ## Uso del modo admin
-- Arrastrar círculos para colocarlos; editar número, nombre, personaje y tipo en la lista del elenco.
-- Panel **Esta posición**: título, notas, añadir/copiar posición, mover (↑/↓) y borrar (con «Deshacer»).
-- Panel **Obra: actos, escenas y copias**: numeración y nombres de actos/escenas, nueva escena y copias de seguridad.
+- Pestaña **Plano:** arrastrar círculos; meter o sacar gente con los chips de debajo; «Duplicar», «+ Vacía» y «Título y notas».
+- Pestaña **Elenco:** tocar una persona para editar nombre, personaje, código y tipo, o eliminarla.
+- Pestaña **Obra:** actos, escenas y posiciones (✎ y ⋯ para editar, «Reordenar», crear nuevos) y copias de seguridad.
 - Arrancado el guardado, el indicador de la cabecera muestra «Guardando… / Guardado / Sin guardar · Reintentar».
 - **Copias de seguridad:** «Descargar copia» baja un JSON con todo; «Restaurar copia» lo sube y reemplaza
   los datos (valida la estructura y pide confirmación). La copia contiene los nombres reales:

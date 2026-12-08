@@ -73,10 +73,6 @@ button, select { min-height: 44px; }
   background: transparent; color: var(--fg); cursor: pointer; }
 #admin-toggle { border-color: var(--accent); color: var(--accent); }
 body.admin #admin-toggle { background: var(--accent); color: var(--bg); }
-body.admin .topbar h1::after { content: "Modo admin"; width: auto; height: auto; display: inline-block; margin: .35rem 0 0;
-  -webkit-mask: none; mask: none;
-  padding: .1rem .55rem; border-radius: 99px; background: var(--accent); color: var(--bg);
-  font: 600 .7rem system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 
 main { max-width: 72rem; margin: 0 auto; padding: 0 .5rem 2rem; }
 
@@ -154,9 +150,7 @@ body.admin #stage .axis { display: block; }
 .token.editable { cursor: grab; outline: 2px dashed var(--accent); outline-offset: 3px; }
 .token.dragging { transition: none; cursor: grabbing; z-index: 4; transform: scale(1.12); }
 
-/* Ayuda admin y notas */
-#admin-help { margin: 0 0 .75rem; padding: .6rem .8rem; border-left: 3px solid var(--accent);
-  background: var(--accent-soft); border-radius: 0 8px 8px 0; font-size: .85rem; color: var(--fg); }
+/* Notas */
 #scene-notes { margin: 1rem 0 0; padding-top: .8rem; border-top: 1px solid var(--border); font-family: system-ui, sans-serif; font-size: 1rem; line-height: 1.5; color: var(--muted); }
 #scene-notes:empty { display: none; }
 
@@ -174,39 +168,94 @@ body.admin #stage .axis { display: block; }
 #cast-list em { font-size: .75rem; font-style: normal; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
 #cast-list li.off em { color: var(--muted); }
 
-/* Elenco en modo admin: tarjeta compacta de dos filas */
-#cast-list li.editing { display: grid; grid-template-columns: 4.2rem 1fr 1fr 44px; gap: .45rem; align-items: center; }
-#cast-list li.editing .f-num { grid-column: 1; }
-#cast-list li.editing .who { grid-column: 2 / -1; gap: .35rem; }
-#cast-list li.editing .f-type { grid-column: 1 / 3; }
-#cast-list li.editing .f-toggle { grid-column: 3; }
-#cast-list li.editing .f-del { grid-column: 4; padding: 0; color: var(--danger); border-color: var(--danger); }
-#cast-list input, #cast-list select { min-height: 44px; width: 100%; padding: 0 .6rem; border-radius: 8px;
-  border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
-#cast-list input:focus, #cast-list select:focus, .pickers select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-#cast-list input.f-num { text-align: center; font-weight: 700; padding: 0 .2rem; }
-#cast-list li.editing button { border-radius: 8px; border: 1px solid var(--border); background: transparent;
-  color: var(--fg); cursor: pointer; padding: 0 .6rem; }
-#cast-list li.editing .f-toggle { border-color: var(--accent); color: var(--accent); }
-#add-person { margin-top: .6rem; width: 100%; border: 1px dashed var(--accent); border-radius: 12px;
-  background: transparent; color: var(--accent); cursor: pointer; font-family: var(--serif); font-size: 1rem; }
+/* ---- Admin: pestañas Plano · Elenco · Obra ---- */
+#admin-tabs { position: sticky; top: 0; z-index: 12; display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem;
+  max-width: 72rem; margin: 0 auto; padding: .4rem .5rem; background: var(--bg); border-bottom: 1px solid var(--border); }
+#admin-tabs[hidden] { display: none; }
+#admin-tabs button { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--fg);
+  font: 700 1rem var(--serif); cursor: pointer; }
+#admin-tabs button[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+body.admin main { padding-top: 0; }
+/* Cabecera compacta: que quepan el plano, las acciones y el banquillo */
+body.admin .topbar { justify-content: flex-end; padding-block: .4rem 0; }
+body.admin .topbar h1 { display: none; }
+body.admin #save-state { margin-right: auto; }
+body.admin #plan-bar { display: none; }
+body:is(.tab-cast, .tab-play) main { padding-top: .6rem; }
+#zoom-ctl #names-btn { margin-right: auto; font-size: .95rem; }
+#zoom-ctl #names-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+body.admin #cast-list, body:is(.tab-cast, .tab-play) :is(#plan-bar, #stage-wrap, #scene-notes) { display: none; }
 
-/* Panel admin: escenas y copias */
-#scene-tools, #work-tools { margin: 0 0 .75rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-#scene-tools summary, #work-tools summary { min-height: 44px; display: flex; align-items: center; padding: 0 .9rem; cursor: pointer;
-  font-family: var(--serif); color: var(--accent); }
-#scene-tools .tools, #work-tools .tools { display: grid; gap: .6rem; padding: 0 .9rem .9rem; }
-#scene-tools label, #work-tools label { display: grid; gap: .25rem; font-size: .8rem; color: var(--muted); }
-#scene-tools input[type=text], #work-tools input[type=text], #work-tools input[type=number], #scene-tools textarea { width: 100%; padding: .5rem .6rem; border-radius: 8px;
-  border: 1px solid var(--border); background: var(--bg); color: var(--fg); min-height: 44px; }
-#work-tools .nums { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-#scene-tools .row, #work-tools .row { display: flex; gap: .5rem; flex-wrap: wrap; }
-#scene-tools button, #work-tools button { padding: 0 .9rem; border-radius: 8px; border: 1px solid var(--accent); background: transparent;
-  color: var(--accent); cursor: pointer; }
-#scene-tools button:disabled, #work-tools button:disabled { opacity: .35; cursor: default; }
-#scene-tools button.danger { margin-left: auto; border-color: var(--danger); color: var(--danger); }
-#scene-tools input:focus, #work-tools input:focus, #scene-tools textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-body.admin #scene-notes { display: none; }
+:is(#admin-plan, #admin-cast, #admin-play, #edit-form) button { min-height: 44px; padding: 0 .8rem; border-radius: 10px;
+  border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+:is(#admin-plan, #admin-cast, #admin-play, #edit-form) button:disabled { opacity: .35; cursor: default; }
+:is(#admin-plan, #admin-cast, #admin-play, #edit-form) button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(#admin-cast, #admin-play) .wide { width: 100%; margin-top: .6rem; border-style: dashed; font-family: var(--serif); }
+:is(#admin-plan, #admin-cast, #admin-play) .num { width: 2rem; height: 2rem; border-radius: 50%; flex: none; display: grid; place-items: center;
+  font-weight: 700; font-size: .9rem; font-style: normal; background: var(--ancentros-bg); color: var(--ancentros-fg); }
+:is(#admin-plan, #admin-cast, #admin-play) .num.type-addams { background: var(--addams-bg); color: var(--addams-fg); }
+
+/* Plano: acciones y banquillo */
+#admin-plan .actions { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: .4rem; margin-top: .6rem; }
+#admin-plan .actions button { padding: 0 .3rem; }
+#bench h3 { margin: .9rem 0 .4rem; font: 600 .8rem var(--serif); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#bench .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+#bench .chip { display: flex; align-items: center; gap: .4rem; padding: 0 .65rem 0 .3rem; border-radius: 99px;
+  background: var(--surface); border-color: var(--border); color: var(--fg); }
+#bench .chip.off { border-style: dashed; border-color: var(--accent); }
+#bench .chip i { font-style: normal; color: var(--accent); }
+#bench .hint { color: var(--muted); }
+
+/* Elenco: una fila por persona; la ficha se abre al tocar */
+#admin-cast .wide { margin: 0; }
+#admin-cast .cards { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .4rem; }
+#admin-cast .card { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 3.4rem; text-align: left;
+  background: var(--surface); border-color: var(--border); color: var(--fg); }
+#admin-cast .who { flex: 1; display: grid; min-width: 0; }
+#admin-cast .who b { font-family: var(--serif); }
+#admin-cast small { color: var(--muted); }
+#admin-cast i { font-style: normal; font-size: 1.4rem; color: var(--muted); }
+
+/* Obra: índice de actos, escenas y posiciones */
+#admin-play .sort { display: block; margin-left: auto; }
+#admin-play .sort[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+#admin-play .act { margin-top: .8rem; }
+#admin-play header { display: flex; align-items: center; gap: .4rem; }
+#admin-play h3, #admin-play h4 { flex: 1; min-width: 0; margin: 0; font-family: var(--serif); }
+#admin-play h3 { font-size: 1.15rem; color: var(--accent); }
+#admin-play h4 { font-size: .95rem; }
+#admin-play .scn { margin-top: .5rem; padding: .4rem .5rem .5rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+#admin-play ul { list-style: none; margin: .3rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+#admin-play li { display: flex; align-items: center; gap: .4rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); }
+#admin-play li.cur { border-color: var(--gold); background: var(--accent-soft); }
+#admin-play li .go { flex: 1; min-width: 0; border: 0; text-align: left; color: var(--fg); font-family: var(--serif);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#admin-play li small { flex: none; color: var(--muted); font-size: .75rem; }
+#admin-play .icon { flex: none; width: 44px; padding: 0; border-color: transparent; font-size: 1.2rem; }
+#admin-play .add { width: 100%; margin-top: .4rem; border-style: dashed; border-color: var(--border); }
+#admin-play .backup { margin-top: 1.4rem; padding-top: .8rem; border-top: 1px solid var(--border); }
+#admin-play .backup h3 { margin-bottom: .5rem; font-size: .95rem; }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* Hoja de edición (persona, posición, escena, acto) */
+#edit-form { display: grid; gap: .7rem; align-content: start; padding-top: .8rem; }
+#edit-form label { display: grid; gap: .25rem; font-size: .85rem; color: var(--muted); }
+#edit-form :is(input[type=text], input[type=number], textarea, select) { width: 100%; min-width: 0; min-height: 44px; padding: .5rem .6rem;
+  border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 1rem; }
+#edit-form :is(input, textarea, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#edit-form .nums { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+#edit-form fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 0; padding: 0; border: 0; }
+#edit-form legend { margin-bottom: .25rem; font-size: .85rem; color: var(--muted); }
+#edit-form .type { display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .7rem; border-radius: 10px;
+  border: 2px solid transparent; font-size: 1rem; font-weight: 700; }
+#edit-form .type.ancentros { background: var(--ancentros-bg); color: var(--ancentros-fg); }
+#edit-form .type.addams { background: var(--addams-bg); color: var(--addams-fg); }
+#edit-form .type:has(:checked) { border-color: var(--fg); box-shadow: 0 0 0 2px var(--gold); }
+#edit-form .error { margin: 0; color: var(--danger); font-weight: 700; }
+#edit-form .error:empty { display: none; }
+#edit-form button.primary { background: var(--accent); color: var(--bg); font-weight: 700; }
+#edit-form .row button { flex: 1; }
+#edit-form button.danger { border-color: var(--danger); color: var(--danger); }
 
 #stage .msg button { margin-top: .9rem; padding: 0 1.2rem; border-radius: 10px; border: 1px solid var(--accent);
   background: transparent; color: var(--accent); cursor: pointer; font-family: var(--serif); }
@@ -238,7 +287,7 @@ body.admin #scene-notes { display: none; }
 
 /* Hojas (Ir a…, ¿Quién eres?) */
 dialog.sheet { padding: 0; border: 0; background: var(--surface); color: var(--fg); width: min(100%, 40rem); max-width: 100%;
-  max-height: 85vh; margin: auto auto 0; border-radius: 16px 16px 0 0; box-shadow: var(--shadow); }
+  max-height: 85dvh; margin: auto auto 0; border-radius: 16px 16px 0 0; box-shadow: var(--shadow); }
 dialog.sheet[open] { display: flex; flex-direction: column; }
 dialog.sheet::backdrop { background: rgb(0 0 0 / .55); }
 .sheet header { display: flex; align-items: center; justify-content: space-between; padding: .3rem .5rem .3rem 1rem; border-bottom: 1px solid var(--border); }
@@ -266,11 +315,7 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / .55); }
 #me-list small { color: var(--muted); }
 
 /* Admin: ajuste de simetría */
-#sym-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-top: .6rem; }
-#sym-tools[hidden] { display: none; }
-#sym-tools button { min-height: 44px; padding: 0 .9rem; border-radius: 10px; border: 1px solid var(--accent);
-  background: transparent; color: var(--accent); cursor: pointer; }
-#sym-tools button:disabled { opacity: .35; cursor: default; }
+#sym-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--border); }
 #sym-msg { color: var(--muted); font-size: .9rem; }
 
 /* Filtro del elenco: resaltar a una persona / atenuar el resto */

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Ayuda de administración · Teatro Posiciones</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#7d1424">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap">
+  <link rel="stylesheet" href="css/ayuda.css">
+</head>
+<body>
+  <nav><a href="./">‹ Volver al plano</a></nav>
+  <main>
+<header>
+<h1>Gestionar las posiciones (admin)</h1>
+<p>Aquí se explica cómo <strong>cambiar</strong> el elenco y las posiciones de la obra (el «modo admin»). El elenco solo mira y tiene <a href="ayuda.html">su propia guía</a>.</p>
+<aside class="puerta">
+<h2>🗝️ La puerta de los Addams</h2>
+<p><strong>Entra con tu enlace de admin, con la llave 🗝️ que te envía quien mantiene la web.</strong> La dirección sola no abre. Si cierras la pestaña, ábrelo otra vez.</p>
+<p>🤫 <strong>La llave de admin no se comparte:</strong> con ella se puede cambiar o borrar todo.</p>
+<details>
+<summary>Ver ejemplos</summary>
+<p>❌ <code>jecaro094.github.io/<wbr><span>teatro-posiciones/</span></code><br>Dirección sola: no puedes cambiar nada.</p>
+<p>✅ <code>jecaro094.github.io/<wbr><span>teatro-posiciones/?k=🗝️</span></code><br>Llave de admin: <strong>mirar y cambiar</strong>.</p>
+<p>👀 <code>jecaro094.github.io/<wbr><span>teatro-posiciones/?v=🗝️</span></code><br>Llave del elenco: solo <strong>mirar</strong>. Tampoco se comparte fuera de la obra, porque enseña los nombres.</p>
+<p><strong>🗝️ Llave = token.</strong> Es la clave secreta del final del enlace.</p>
+</details>
+</aside>
+<aside class="admonition admonition-note" role="note"><p class="admonition-title"><span class="admonition-icon" aria-hidden="true">✎</span> Nota</p><p>Las capturas usan datos de ejemplo. En tu móvil verás tu elenco y tus posiciones.</p></aside>
+</header>
+<div class="indice">
+<p><strong>¿Qué quieres hacer?</strong></p>
+<ul>
+<li><a href="#s1">Antes de empezar</a></li>
+<li><a href="#s2">Crear y cambiar el elenco</a></li>
+<li><a href="#s3">Crear actos, escenas y posiciones</a></li>
+<li><a href="#s4">Colocar a la gente</a></li>
+<li><a href="#s5">Título, notas y orden</a></li>
+<li><a href="#s6">Exportar e importar una copia</a></li>
+<li><a href="#s7">Si te equivocas</a></li>
+<li><a href="#s8">Sacar un PDF</a></li>
+<li><a href="#s9">Si algo falla</a></li>
+</ul>
+</div>
+<section id="s1">
+<h2>Antes de empezar</h2>
+<p class="guino">Con la llave de Gómez se mueven hasta las paredes.</p>
+<ul>
+<li><strong>No hay botón de guardar general.</strong> Cada cambio se guarda solo. Arriba verás <strong>Guardando…</strong> y luego
+<strong>✓ Guardado</strong>. Si pone <strong>Sin guardar · Reintentar</strong>, tócalo antes de cerrar.</li>
+<li><strong>El elenco ve los cambios</strong> en unos 20 segundos, sin hacer nada.</li>
+<li><strong>Edita desde un solo sitio a la vez.</strong> Si hay dos personas o dos móviles editando, gana el último que guarda.</li>
+</ul>
+<p>El modo admin tiene tres pestañas: <strong>Plano</strong>, <strong>Elenco</strong> y <strong>Obra</strong>.</p>
+</section>
+<section id="s2">
+<h2>1. Crear y cambiar el elenco</h2>
+<p class="guino">La familia crece: cada pariente, con su ficha.</p>
+<p>En la pestaña <strong>Elenco</strong>, toca <strong>+ Añadir persona</strong> y rellena:</p>
+<ul>
+<li><strong>Nombre</strong> (obligatorio).</li>
+<li><strong>Personaje</strong> (opcional).</li>
+<li><strong>Código en el círculo:</strong> hasta 3 caracteres (<code>1</code>, <code>Mo</code>, <code>Ab</code>). No puede repetirse.</li>
+<li><strong>Tipo:</strong> decide el color del círculo.</li>
+</ul>
+<p>Para cambiar a alguien, tócalo en la lista. Si cambias su código, se actualiza en todas las posiciones.
+<strong>Eliminar del elenco</strong> lo quita también de todas las posiciones.</p>
+<img src="img/ayuda/admin-elenco.webp" alt="Pestaña Elenco con el botón para añadir persona y la lista del elenco" width="300" height="649" loading="lazy" />
+<img src="img/ayuda/admin-persona.webp" alt="Ficha de nueva persona con nombre, personaje, código y tipo" width="300" height="649" loading="lazy" />
+</section>
+<section id="s3">
+<h2>2. Crear actos, escenas y posiciones</h2>
+<p class="guino">Largo tardaría menos en enseñar toda la mansión.</p>
+<p>La obra se organiza en <strong>actos → escenas → posiciones</strong>. Todo se ve en la pestaña <strong>Obra</strong>:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Para añadir</th>
+<th>Toca</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Una posición vacía al final de una escena</td>
+<td><strong>+ Posición</strong></td>
+</tr>
+<tr>
+<td>Una escena</td>
+<td><strong>+ Escena en el acto…</strong></td>
+</tr>
+<tr>
+<td>Un acto</td>
+<td><strong>+ Acto nuevo</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>El <strong>✎</strong> cambia el nombre de un acto, o el nombre y número de una escena (ahí también se borra la
+escena). El <strong>⋯</strong> de una posición abre sus opciones.</p>
+<img src="img/ayuda/admin-obra.webp" alt="Pestaña Obra con los actos, escenas y posiciones" width="300" height="649" loading="lazy" />
+</section>
+<section id="s4">
+<h2>3. Colocar a la gente</h2>
+<p class="guino">Como mover los muebles, pero estos contestan.</p>
+<p>En la pestaña <strong>Plano</strong>, elige la posición con las flechas <strong>‹ ›</strong> de abajo y:</p>
+<ul>
+<li><strong>Meter o sacar gente:</strong> toca su nombre debajo del plano. Al meter a alguien aparece donde estaba
+en la posición anterior de la escena, o en un hueco libre.</li>
+<li><strong>Mover:</strong> arrastra su círculo con el dedo. Cerca del centro se queda pegado en medio.</li>
+<li><strong>Simetrizar:</strong> deja igualados los dos lados del escenario. Si no te gusta, toca <strong>Deshacer</strong>, al lado.</li>
+</ul>
+<aside class="admonition admonition-tip" role="note"><p class="admonition-title"><span class="admonition-icon" aria-hidden="true">★</span> Consejo</p><p>La forma más rápida de montar una escena es <strong>⧉ Duplicar</strong> la posición anterior y mover solo a
+quien cambia. <strong>+ Vacía</strong> crea una posición sin nadie.</p></aside>
+<img src="img/ayuda/admin-plano.webp" alt="Pestaña Plano con los círculos arrastrables y los botones Duplicar, Vacía y Título y notas" width="300" height="649" loading="lazy" />
+</section>
+<section id="s5">
+<h2>4. Título, notas y orden</h2>
+<p class="guino">Morticia quiere cada rosa en su sitio, sin la flor.</p>
+<p>Toca <strong>✎ Título y notas</strong> para escribir lo que el elenco leerá debajo del plano. En la misma ficha
+puedes <strong>mover la posición a otra escena</strong>, duplicarla o borrarla.</p>
+<img src="img/ayuda/admin-posicion.webp" alt="Ficha de una posición con título, notas, escena y los botones Duplicar y Borrar" width="300" height="649" loading="lazy" />
+<p>Para cambiar el orden, en <strong>Obra</strong> toca <strong>⇅ Reordenar</strong>, usa las flechas <strong>↑ ↓</strong> y termina con
+<strong>✓ Listo</strong>. Las posiciones se mueven dentro de su escena y las escenas dentro de su acto.</p>
+</section>
+<section id="s6">
+<h2>5. Exportar e importar una copia</h2>
+<p class="guino">La cripta familiar: lo que se guarda ahí, vuelve.</p>
+<p>Al final de la pestaña <strong>Obra</strong> está <strong>Copia de seguridad</strong>.</p>
+<ul>
+<li><strong>Descargar copia</strong> guarda un archivo en tu móvil, con la fecha en el nombre. Incluye todo el elenco,
+las posiciones y las notas.</li>
+<li><strong>Restaurar copia</strong> carga uno de esos archivos. La web te dice cuántas personas y posiciones trae
+y pide confirmación.</li>
+</ul>
+<img src="img/ayuda/admin-copia.webp" alt="Final de la pestaña Obra con los botones Descargar copia y Restaurar copia" width="300" height="649" loading="lazy" />
+<aside class="admonition admonition-warning" role="note"><p class="admonition-title"><span class="admonition-icon" aria-hidden="true">▲</span> Atención</p><p><strong>Restaurar reemplaza todo</strong> lo que hay ahora, no lo mezcla, y no se puede deshacer. Descarga una
+copia actual antes de restaurar otra.</p></aside>
+<p>La copia contiene los nombres reales: guárdala en un sitio privado. Descarga una antes de hacer
+cambios grandes y después de cada ensayo en el que muevas cosas.</p>
+</section>
+<section id="s7">
+<h2>Si te equivocas</h2>
+<p class="guino">En esta casa casi todo resucita.</p>
+<p>Al <strong>borrar</strong> o <strong>reordenar</strong> (y al sacar a alguien de una posición) aparece un aviso con
+<strong>Deshacer</strong> durante unos segundos. Si ya desapareció, o moviste un círculo sin querer, vuelve a
+colocarlo a mano o restaura una copia.</p>
+</section>
+<section id="s8">
+<h2>Sacar un PDF</h2>
+<p class="guino">Un pergamino para quien no se fíe de los móviles.</p>
+<p>El botón de arriba con una <strong>hoja y una flecha</strong> (PDF) exporta la posición actual o la obra entera. En la ventana de impresión,
+elige guardar como PDF. El PDF es para leer o imprimir; <strong>no sirve para restaurar</strong> datos.</p>
+</section>
+<section id="s9">
+<h2>Si algo falla</h2>
+<p class="guino">Que no cunda la calma.</p>
+<ul>
+<li><strong>No ves el botón de admin o las pestañas:</strong> vuelve a abrir tu enlace con la llave 🗝️ de admin.</li>
+<li><strong>La web no carga:</strong> avisa a quien mantiene la web.</li>
+</ul>
+</section>
+<p><strong>🕷️ Trastea:</strong> aquí van las pautas generales, pero tocando es como se ve cómo funciona. Antes, <strong>descarga una copia</strong>: lo que cambies se guarda solo y lo ve el elenco.</p>
+<footer>Fin de la función. Chas, chas.</footer>
+  </main>
+</body>
+</html>

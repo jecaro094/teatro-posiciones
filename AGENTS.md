@@ -14,7 +14,8 @@ Cada persona tiene un número asignado; cada escena tiene un plano de escenario 
 HTML + CSS + JS (módulos ES) sin dependencias ni build. Mobile-first, botones ≥44px, modo claro/oscuro con variables CSS.
 
 ## Estructura
-- `index.html` — página única
+- `index.html` — página única de la app
+- `ayuda.html`, `ayuda-admin.html` — ayuda del elenco y del admin (HTML estático; `css/ayuda.css`, capturas en `img/ayuda/`). El botón «?» abre una u otra según el modo
 - `css/styles.css` — estilos y tokens de tema
 - `js/app.js` — arranque; `stage.js` — plano; `admin.js` — acceso admin (tokens); `editor.js` — interfaz admin; `model.js` — consultas sobre actos/escenas/posiciones; `storage.js` — capa de datos
 - `data/sample.json` — datos de ejemplo (elenco + escenas + posiciones)

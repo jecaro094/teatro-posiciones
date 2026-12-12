@@ -71,6 +71,8 @@ button, select { min-height: 44px; }
   background: var(--gold); -webkit-mask: var(--ornament-svg) no-repeat left / contain; mask: var(--ornament-svg) no-repeat left / contain; }
 .topbar button { padding: 0 .9rem; border-radius: 10px; border: 1px solid var(--border);
   background: transparent; color: var(--fg); cursor: pointer; }
+#help-btn { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--border);
+  border-radius: 10px; color: var(--fg); font-weight: 700; text-decoration: none; }
 #admin-toggle { border-color: var(--accent); color: var(--accent); }
 body.admin #admin-toggle { background: var(--accent); color: var(--bg); }
 
@@ -363,6 +365,9 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / .55); }
 #pdf-menu { position: relative; }
 #pdf-btn { display: flex; align-items: center; gap: .35rem; padding: 0 .7rem; font-family: var(--serif); }
 #pdf-btn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+/* Con el botón de admin a la vista no cabe todo en una fila: PDF se queda en icono */
+body:has(#admin-toggle:not([hidden])) #pdf-btn span { display: none; }
+body:not(.admin):has(#admin-toggle:not([hidden])) .topbar h1 { flex-basis: 100%; }
 #pdf-list { position: absolute; z-index: 20; right: 0; top: calc(100% + .3rem); min-width: 13rem; padding: .3rem;
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
 #pdf-list[hidden] { display: none; }

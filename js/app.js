@@ -128,6 +128,7 @@ function renderScene() {
   document.body.classList.toggle('admin', isAdmin());
   $('admin-toggle').textContent = isAdmin() ? 'Salir de admin' : 'Modo admin';
   $('admin-toggle').hidden = !canToggle();
+  $('help-btn').href = isAdmin() ? 'ayuda-admin.html' : 'ayuda.html';
   $('reset').hidden = !isAdmin() || isRemote;
   $('save-state').hidden = !isAdmin();
   renderCast();
@@ -471,7 +472,7 @@ async function restoreBackup(file) {
   let parsed;
   try { parsed = JSON.parse(await file.text()); } catch { return notify('El archivo no es un JSON válido.'); }
   if (!validBackup(parsed)) return notify('El archivo no parece una copia de esta app.');
-  if (!confirm(`Se reemplazará todo el elenco y las escenas actuales por la copia (${parsed.cast.length} personas, ${parsed.scenes.length} escenas). ¿Continuar?`)) return;
+  if (!confirm(`Se reemplazará todo el elenco y las posiciones actuales por la copia (${parsed.cast.length} personas, ${parsed.scenes.length} posiciones). ¿Continuar?`)) return;
   data = normalize(parsed);
   sceneId = data.scenes[0].id;
   $('play-title').textContent = data.play || '';

@@ -1,0 +1,48 @@
+/* Páginas de ayuda (ayuda.html, ayuda-admin.html). Tema Addams, con la paleta y los adornos de styles.css. */
+:root { --bg: #e9e4da; --surface: #f7f4ec; --fg: #16111b; --muted: #61566c; --border: #c9bfae; --accent: #8c1230; --gold: #a8801f;
+  --serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --display: "Cinzel Decorative", "Palatino Linotype", Palatino, Georgia, serif; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b080e; --surface: #17111d; --fg: #efe8dc; --muted: #a99bb8; --border: #35283f; --accent: #e0566f; --gold: #d4ad57; }
+}
+:root { --web-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M0 0H100M0 0L92 38M0 0L70 70M0 0L38 92M0 0V100'/%3E%3Cpath d='M28 0Q24 22 0 28M52 0Q46 38 0 52M78 0Q66 56 0 78'/%3E%3C/svg%3E");
+  --ornament-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M0 6H44M76 6H120'/%3E%3Cpath d='M60 1L65 6L60 11L55 6Z'/%3E%3Cpath d='M48 6Q52 1 56 6M64 6Q68 11 72 6'/%3E%3C/svg%3E"); }
+body { position: relative; margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.6 system-ui, sans-serif; }
+/* Telarañas en las esquinas, bajo la cortina */
+body::before, body::after { content: ""; position: absolute; top: 3.4rem; width: 5rem; height: 5rem; pointer-events: none;
+  background: var(--muted); opacity: .35; -webkit-mask: var(--web-svg) no-repeat center / contain; mask: var(--web-svg) no-repeat center / contain; }
+body::before { left: 0; }
+body::after { right: 0; transform: scaleX(-1); }
+/* Cortina */
+nav { position: sticky; top: 0; z-index: 2; padding: 0 1rem; border-bottom: 3px solid var(--gold); text-align: center;
+  background: repeating-linear-gradient(90deg, rgb(0 0 0 / .28) 0 6px, transparent 6px 22px), linear-gradient(#7d1424, #4e0b17); }
+nav a { display: inline-block; padding: .8rem 1rem; font: 700 1rem var(--serif); color: #f4dcb0; text-decoration: none; }
+main { max-width: 40rem; margin: 0 auto; padding: 0 .75rem 2rem; }
+header { position: relative; padding: 0 .25rem; text-align: center; }
+h1, h2 { line-height: 1.25; color: var(--accent); }
+h1 { margin: 1.75rem 0 1rem; font-family: var(--display); font-size: 1.6rem; text-shadow: 1px 1px 0 var(--gold); }
+h1::after { content: ""; display: block; width: 9rem; height: 1rem; margin: .5rem auto 0; background: var(--gold);
+  -webkit-mask: var(--ornament-svg) no-repeat center / contain; mask: var(--ornament-svg) no-repeat center / contain; }
+header .admonition { text-align: left; }
+section { margin: 1.25rem 0; padding: 0 1rem .5rem; border: 3px double var(--gold); border-radius: 14px; background: var(--surface); }
+h2 { margin: 1rem 0 0; font-family: var(--serif); font-size: 1.3rem; }
+.guino { margin: .2rem 0 1rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border); color: var(--muted); font: italic .95rem var(--serif); }
+a { color: var(--accent); }
+li::marker { color: var(--gold); }
+img { display: block; width: 100%; max-width: 300px; height: auto; margin: 1rem auto; border: 2px solid var(--gold); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .4rem .5rem; border: 1px solid var(--border); text-align: left; }
+code { padding: 0 .25rem; border-radius: 4px; background: var(--bg); }
+.admonition { margin: 1rem 0; padding: .1rem 1rem; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; }
+.admonition-title { font-weight: 700; }
+footer { margin-top: 2rem; text-align: center; color: var(--muted); font: italic 1rem var(--serif); }
+/* Recuadro del enlace */
+.puerta { margin: 1rem 0; padding: 0 1rem; text-align: left; border: 2px solid var(--accent); border-radius: 14px; background: var(--surface); }
+.puerta code { overflow-wrap: anywhere; }
+.puerta code span { white-space: nowrap; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--accent); }
+summary::before { content: "▸"; margin-right: .4rem; }
+details[open] summary::before { content: "▾"; }
+.indice { margin: 1rem 0; padding: 0 1rem; border: 1px solid var(--border); border-radius: 14px; }
+.indice a { display: inline-block; padding: .35rem 0; }
+section { scroll-margin-top: 4rem; }
